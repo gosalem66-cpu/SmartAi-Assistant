@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartAi - مساعدك الذكي العام</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #002b5b, #cda434);
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px;
+    }
+    header img {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(255,255,255,0.3);
+    }
+    header h1 {
+      font-size: 2em;
+      text-shadow: 0 0 10px rgba(0,0,0,0.4);
+    }
+    #chat-box {
+      width: 90%;
+      max-width: 700px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 20px;
+    }
+    .message {
+      margin-bottom: 15px;
+      padding: 10px 15px;
+      border-radius: 15px;
+      max-width: 80%;
+      line-height: 1.6;
+    }
+    .user {
+      background: rgba(255,255,255,0.2);
+      margin-left: auto;
+      text-align: right;
+    }
+    .bot {
+      background: rgba(0,0,0,0.3);
+      margin-right: auto;
+      text-align: left;
+    }
+    #input-area {
+      width: 90%;
+      max-width: 700px;
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1em;
+      outline: none;
+    }
+    button {
+      background: #cda434;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      color: #002b5b;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #ffce54;
+      transform: scale(1.05);
+    }
+    footer {
+      margin-top: auto;
+      padding: 10px;
+      font-size: 0.9em;
+      opacity: 0.8;
+    }
+    .typing {
+      font-style: italic;
+      opacity: 0.7;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 0.3; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="https://sdmntprnortheu.oaiusercontent.com/files/00000000-f32c-61f4-a405-0996f038489c/raw?se=2025-10-05T14%3A14%3A50Z&sp=r&sv=2024-08-04&sr=b&scid=8c4bb170-ab70-5304-b7b4-a61b23315f84&skoid=f71d6506-3cac-498e-b62a-67f9228033a9&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2025-10-05T11%3A24%3A31Z&ske=2025-10-06T11%3A24%3A31Z&sks=b&skv=2024-08-04&sig=3cFMiETf242wUF82yunqriUEZnO1BWAn65/WjMua%2BU4%3D" alt="SmartAi Logo">
+    <h1>SmartAi</h1>
+  </header>
+
+  <div id="chat-box">
+    <div class="message bot">🤖 مرحبًا بك! أنا SmartAi، مساعدك الذكي العام. كيف يمكنني مساعدتك اليوم؟</div>
+  </div>
+
+  <div id="input-area">
+    <input type="text" id="user-input" placeholder="اكتب سؤالك هنا..." />
+    <button onclick="sendMessage()">إرسال</button>
+  </div>
+
+  <footer>© 2025 SmartAi - جميع الحقوق محفوظة</footer>
+
+  <script>
+    const API_KEY = "AIzaSyBtfFru1o-CwMYOTeKHa3HT-dHBnRfWq54";
+
+    const chatBox = document.getElementById("chat-box");
+    const input = document.getElementById("user-input");
+
+    input.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    async function sendMessage() {
+      const userMessage = input.value.trim();
+      if (!userMessage) return;
+
+      appendMessage("🧑‍💻 " + userMessage, "user");
+      input.value = "";
+
+      const loading = appendMessage("⏳ SmartAi يفكر...", "bot typing");
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${API_KEY}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: userMessage }] }],
+            }),
+          }
+        );
+        const data = await res.json();
+        chatBox.removeChild(loading);
+
+        const reply =
+          data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+          "وعليكم  السلام ورحمت الله وبركاتو";
+
+        appendMessage("🤖 " + reply, "bot");
+      } catch (error) {
+        chatBox.removeChild(loading);
+        appendMessage("⚠️ حدث خطأ أثناء الاتصال بـ Gemini.", "bot");
+      }
+
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function appendMessage(text, className) {
+      const div = document.createElement("div");
+      div.className = "message " + className;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+  </script>
+</body>
+</html>
